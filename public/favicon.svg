@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+  <title>Titan Dynamix — Optimized Icon</title>
+  <style>
+    .td-primary { fill: #0F172A; }
+    .td-accent { fill: #3B82F6; }
+    @media (prefers-color-scheme: dark) {
+      .td-primary { fill: #F8FAFC; }
+      .td-accent { fill: #3B82F6; }
+    }
+  </style>
+  <g transform="translate(60, 60) scale(0.92) translate(-60, -60)">
+    <path class="td-primary" d="M 14 20 L 66 20 L 60 39 L 44.5 39 L 44.5 100 L 25.5 100 L 25.5 39 L 14 39 Z" fill-rule="nonzero" />
+    <path class="td-accent" d="M 71.5 20 L 77 20 C 93.02 20 106 37.91 106 60 C 106 82.09 93.02 100 77 100 L 54 100 L 54 44.5 L 73 44.5 L 73 81 L 76 81 C 82.08 81 87 71.6 87 60 C 87 48.4 82.08 39 76 39 L 65.5 39 Z" fill-rule="nonzero" />
+  </g>
+</svg>

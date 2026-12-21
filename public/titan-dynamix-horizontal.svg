@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="2080" height="560">
+  <title>Titan Dynamix — Primary Horizontal Lockup</title>
+  <desc>Vector horizontal wordmark and TD monogram for Titan Dynamix</desc>
+  <g transform="translate(14, 10)">
+  <g>
+    <path d="M 14 20 L 66 20 L 60 36 L 43 36 L 43 100 L 27 100 L 27 36 L 14 36 Z" fill="#F8FAFC" fill-rule="nonzero" />
+    <path d="M 71.5 20 L 77 20 C 93.02 20 106 37.91 106 60 C 106 82.09 93.02 100 77 100 L 54 100 L 54 41.5 L 70 41.5 L 70 84 L 76 84 C 83.73 84 90 73.25 90 60 C 90 46.75 83.73 36 76 36 L 65.5 36 Z" fill="#3B82F6" fill-rule="nonzero" />
+  </g>
+  </g>
+  <text x="156" y="85" font-family="Outfit, Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="42" font-weight="700" letter-spacing="-0.5" fill="#F8FAFC">Titan Dynamix</text>
+</svg>

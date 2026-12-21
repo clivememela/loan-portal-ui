@@ -1,0 +1,179 @@
+<div class="max-w-6xl mx-auto px-6 py-4 space-y-16">
+  <!-- Hero Section -->
+  <section
+    class="bg-slate-900 border-l-4 border-blue-500 text-white rounded-sm p-8 md:p-14 shadow-xl"
+  >
+    <div class="max-w-3xl space-y-6">
+      <span
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-sm text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30"
+      >
+        <mat-icon class="!text-sm !w-4 !h-4">verified_user</mat-icon>
+        Digital Loan Origination & Underwriting
+      </span>
+
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+        Fast, Transparent Financing Tailored to Your Goals.
+      </h1>
+
+      <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+        Apply online in minutes, declare existing obligations seamlessly, and track real-time
+        underwriting decisions from our credit specialists.
+      </p>
+
+      <!-- Dynamic CTA Buttons based on Auth & Role -->
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        @if (!auth.isAuthenticated()) {
+          <a
+            mat-raised-button
+            class="!bg-blue-600 !text-white !px-6 !py-6 !text-base font-semibold"
+            routerLink="/register"
+          >
+            <mat-icon>rocket_launch</mat-icon> Get Started
+          </a>
+          <a
+            mat-raised-button
+            class="!text-white !border-white/40 !px-6 !py-6 !text-base"
+            routerLink="/login"
+          >
+            <mat-icon>login</mat-icon> Sign In to Portal
+          </a>
+        } @else if (auth.userRole() === 'CUSTOMER') {
+          <a
+            mat-raised-button
+            class="!bg-blue-600 !text-white !px-6 !py-6 !text-base font-semibold"
+            routerLink="/customer/apply"
+          >
+            <mat-icon>add_circle</mat-icon> Apply for a Loan
+          </a>
+          <a
+            mat-raised-button
+            class="!text-white !border-white/40 !px-6 !py-6 !text-base"
+            routerLink="/customer/dashboard"
+          >
+            <mat-icon>dashboard</mat-icon> View My Applications
+          </a>
+        } @else if (auth.userRole() === 'BANKER') {
+          <a
+            mat-raised-button
+            class="!bg-blue-600 !text-white !px-6 !py-6 !text-base font-semibold"
+            routerLink="/banker/dashboard"
+          >
+            <mat-icon>fact_check</mat-icon> Open Underwriting Queue
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Loan Facilities Section -->
+  <section class="space-y-6">
+    <div class="text-center max-w-2xl mx-auto">
+      <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Flexible Credit Facilities</h2>
+      <p class="text-slate-500 mt-2">
+        Choose the facility that matches your personal or property milestones.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <mat-card class="p-6 shadow-md border-t-4 border-blue-500">
+        <div
+          class="w-12 h-12 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mb-4"
+        >
+          <mat-icon>home</mat-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Home Loans</h3>
+        <p class="text-slate-600 text-sm mb-4">
+          Competitive bond financing for primary residences and investment properties with terms up
+          to 240 months.
+        </p>
+        <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">
+          From R50,000 • Up to 20 Years
+        </div>
+      </mat-card>
+
+      <mat-card class="p-6 shadow-md border-t-4 border-blue-500">
+        <div
+          class="w-12 h-12 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mb-4"
+        >
+          <mat-icon>directions_car</mat-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Vehicle Finance</h3>
+        <p class="text-slate-600 text-sm mb-4">
+          Structured asset finance for new and pre-owned vehicles with rapid credit pre-assessment.
+        </p>
+        <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">
+          From R30,000 • 12 to 72 Months
+        </div>
+      </mat-card>
+
+      <mat-card class="p-6 shadow-md border-t-4 border-blue-500">
+        <div
+          class="w-12 h-12 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mb-4"
+        >
+          <mat-icon>payments</mat-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Personal Loans</h3>
+        <p class="text-slate-600 text-sm mb-4">
+          Unsecured fixed-rate funding for renovations, education, or debt consolidation with clear
+          monthly repayments.
+        </p>
+        <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">
+          From R5,000 • 6 to 60 Months
+        </div>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="bg-white rounded-sm p-8 md:p-10 shadow-sm border border-slate-200">
+    <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">
+      How to Apply with Titan Dynamix
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="flex gap-4">
+        <div
+          class="w-9 h-9 rounded-sm bg-slate-900 text-white font-bold flex items-center justify-center shrink-0"
+        >
+          1
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800">Complete Digital Profile</h4>
+          <p class="text-sm text-slate-600 mt-1">
+            Enter your employment details, net income, and any existing credit facilities in one
+            unified form.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <div
+          class="w-9 h-9 rounded-sm bg-slate-900 text-white font-bold flex items-center justify-center shrink-0"
+        >
+          2
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800">Automated DTI Assessment</h4>
+          <p class="text-sm text-slate-600 mt-1">
+            Our underwriting engine calculates your Debt-to-Income ratio and assigns a dedicated
+            credit banker.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <div
+          class="w-9 h-9 rounded-sm bg-slate-900 text-white font-bold flex items-center justify-center shrink-0"
+        >
+          3
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800">Real-Time Status Tracking</h4>
+          <p class="text-sm text-slate-600 mt-1">
+            Track every workflow milestone from submission to final approval directly on your
+            dashboard.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

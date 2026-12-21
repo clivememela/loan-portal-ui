@@ -1,59 +1,27 @@
-# LoanPortalUi
+# Loan Portal UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Run `npm ci` to install the locked dependencies and `npm start` to serve the Angular application at http://localhost:4200.
 
-## Development server
+## API configuration
 
-To start a local development server, run:
+Authentication, loans and notifications use `API_BASE_URL` from `src/app/core/api-url.ts`. The default is `http://localhost:8080/api`. For another backend, add a provider to the `providers` array in `src/app/app.config.ts` before building. Import the token from `./core/api-url` and omit the trailing slash.
 
-```bash
-ng serve
+```ts
+{ provide: API_BASE_URL, useValue: 'https://example.com/api' }
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Customer document resubmission
 
-## Code scaffolding
+For applications in `DOCS_REQUIRED`, the customer chooses supporting files first, then enters remarks for the banker. Remarks are required: **Upload Documents & Submit** stays disabled until non-empty remarks are entered, and the remarks field is disabled while the upload is in progress. The remarks are sent as the `remarks` form field on `POST /api/loans/{id}/resubmit-documents` and appear in the banker's audit trail.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development checks
 
-```bash
-ng generate component component-name
-```
+- `npm run check` checks formatting, runs unit tests with coverage and builds the app.
+- `npm run coverage` runs the suite once and writes an HTML report under `coverage/`. The run fails if global coverage for statements, branches, functions or lines falls below 80% across `src/app`.
+- `npm run format` formats source files.
+- `npm test` runs unit tests in watch mode.
+- `npm run build` creates the production build in `dist/`.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Backend
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+[Backend README](../../IdeaProjects/loan-application-backend/README.md)

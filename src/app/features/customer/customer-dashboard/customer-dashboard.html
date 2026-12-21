@@ -1,0 +1,140 @@
+<div class="max-w-6xl mx-auto p-6">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">My Loan Applications</h1>
+      <p class="text-slate-500 text-sm">Track your submitted facilities and approval progress</p>
+    </div>
+    <a mat-raised-button color="primary" routerLink="/customer/apply">
+      <mat-icon>add</mat-icon> Apply for a Loan
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    @for (app of applications(); track app.id) {
+      <mat-card class="p-5 shadow-md border-l-4" [class]="getBorderClass(app.status)">
+        <div class="flex justify-between items-start mb-3">
+          <div>
+            <span class="text-xs font-mono text-slate-500">{{ app.applicationNumber }}</span>
+            <h3 class="text-lg font-bold text-slate-800">
+              {{ app.loanType.replace('_', ' ') }}
+            </h3>
+          </div>
+          <span
+            class="px-3 py-1 rounded-full text-xs font-bold"
+            [class]="getBadgeClass(app.status)"
+          >
+            {{ app.status }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-sm my-3 bg-slate-50 p-3 rounded">
+          <div>
+            <span class="text-slate-500 block">Requested Amount</span>
+            <span class="font-semibold">{{
+              app.requestedAmount | currency: 'ZAR' : 'symbol-narrow'
+            }}</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Tenure</span>
+            <span class="font-semibold">{{ app.tenureMonths }} Months</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Declared Existing Loans</span>
+            <span class="font-semibold">{{ app.existingLoans.length }} Facility(s)</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Current Stage</span>
+            <span class="font-semibold">{{ app.status.replace('_', ' ') | titlecase }}</span>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-lg border bg-white p-3">
+          <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Workflow &amp; Assignment
+          </div>
+          <app-application-workflow [application]="app" />
+        </div>
+
+        @if (app.bankerRemarks) {
+          <div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded text-sm text-slate-700">
+            <strong class="block text-xs uppercase text-amber-800">Banker Remarks:</strong>
+            {{ app.bankerRemarks }}
+          </div>
+        }
+
+        <!-- Customer Action Panel when DOCS_REQUIRED -->
+        @if (app.status === 'DOCS_REQUIRED') {
+          <div class="mt-4 p-4 bg-purple-50 border border-purple-200 rounded-lg space-y-3">
+            <div class="flex items-center gap-2 text-purple-900 font-semibold text-sm">
+              <mat-icon class="!text-purple-700 !text-base !w-5 !h-5">upload_file</mat-icon>
+              <span>Action Required: Upload Supporting Documents</span>
+            </div>
+            <p class="text-xs text-purple-800">
+              Accepted uneditable formats only: <strong>PDF, PNG, JPEG, TIFF</strong> (max 15MB).
+            </p>
+
+            <label class="block text-xs font-semibold text-purple-900" [for]="'remarks-' + app.id">
+              Remarks to banker
+            </label>
+            <textarea
+              [id]="'remarks-' + app.id"
+              rows="3"
+              maxlength="1000"
+              placeholder="Choose files first, then add context or questions for the banker..."
+              [value]="customerRemarks()[app.id] || ''"
+              [disabled]="!selectedFiles()[app.id]?.length || uploadingLoanId() === app.id"
+              (input)="onRemarksInput(app.id, $event)"
+              class="w-full rounded border border-purple-200 p-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-purple-100 disabled:text-slate-400"
+            ></textarea>
+
+            <input
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,application/pdf,image/png,image/jpeg,image/tiff"
+              (change)="onFilesSelected(app.id, $event)"
+              class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-purple-700 file:text-white hover:file:bg-purple-800 cursor-pointer"
+            />
+
+            @if (selectedFiles()[app.id]?.length) {
+              <ul class="text-xs text-slate-700 list-disc pl-5">
+                @for (f of selectedFiles()[app.id]; track f.name) {
+                  <li>{{ f.name }} ({{ (f.size / 1024).toFixed(0) }} KB)</li>
+                }
+              </ul>
+            }
+
+            <button
+              mat-raised-button
+              color="primary"
+              class="w-full"
+              [disabled]="
+                !selectedFiles()[app.id]?.length ||
+                !customerRemarks()[app.id]?.trim() ||
+                uploadingLoanId() === app.id
+              "
+              (click)="resubmitDocuments(app.id)"
+            >
+              <mat-icon>send</mat-icon>
+              {{
+                uploadingLoanId() === app.id
+                  ? 'Uploading & Resubmitting...'
+                  : 'Upload Documents & Submit'
+              }}
+            </button>
+          </div>
+        }
+
+        <div class="text-xs text-slate-400 mt-4">
+          Submitted on {{ app.createdAt | date: 'medium' }}
+        </div>
+      </mat-card>
+    } @empty {
+      <div class="col-span-2 text-center py-12 bg-white rounded-lg border border-dashed">
+        <p class="text-slate-500 mb-4">You haven't submitted any loan applications yet.</p>
+        <a mat-raised-button color="primary" routerLink="/customer/apply"
+          >Start Your First Application</a
+        >
+      </div>
+    }
+  </div>
+</div>

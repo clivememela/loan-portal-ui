@@ -1,0 +1,215 @@
+<h2 mat-dialog-title class="font-bold">
+  Review Application: <span class="font-mono text-blue-700">{{ data.applicationNumber }}</span>
+</h2>
+
+<mat-dialog-content class="space-y-5">
+  <!-- Applicant Financial Summary -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg border text-sm">
+    <div>
+      <span class="text-slate-500 block">Applicant</span>
+      <span class="font-semibold">{{ data.customerName }}</span>
+    </div>
+    <div>
+      <span class="text-slate-500 block">Employer ({{ data.employmentStatus }})</span>
+      <span class="font-semibold">{{ data.employerName }}</span>
+    </div>
+    <div>
+      <span class="text-slate-500 block">Net Monthly Income</span>
+      <span class="font-semibold text-emerald-700">
+        {{ data.monthlyIncome | currency: 'ZAR' : 'symbol-narrow' }}
+      </span>
+    </div>
+    <div>
+      <span class="text-slate-500 block">Existing Debt Ratio</span>
+      <span class="font-semibold text-amber-700">{{ dtiPercentage | number: '1.1-1' }}%</span>
+    </div>
+  </div>
+
+  <!-- One-to-Many Existing Loans Breakdown -->
+  <div>
+    <h4 class="font-semibold text-slate-700 mb-2">
+      Declared Existing Loans ({{ data.existingLoans.length }})
+    </h4>
+    @if (data.existingLoans.length > 0) {
+      <table class="w-full text-sm border rounded overflow-hidden">
+        <thead class="bg-slate-100 text-left">
+          <tr>
+            <th class="p-2">Lender</th>
+            <th class="p-2">Type</th>
+            <th class="p-2">Balance</th>
+            <th class="p-2">Monthly Installment</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (loan of data.existingLoans; track loan.id) {
+            <tr class="border-t">
+              <td class="p-2">{{ loan.lenderName }}</td>
+              <td class="p-2">{{ loan.loanType }}</td>
+              <td class="p-2">
+                {{ loan.outstandingBalance | currency: 'ZAR' : 'symbol-narrow' }}
+              </td>
+              <td class="p-2 font-semibold">
+                {{ loan.monthlyInstallment | currency: 'ZAR' : 'symbol-narrow' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="text-sm text-slate-500 italic">Applicant has zero existing debt obligations.</p>
+    }
+  </div>
+
+  <!-- Supporting Documents Review & Verification -->
+  <div>
+    <h4 class="font-semibold text-slate-700 mb-2">
+      Supporting Documents ({{ documents().length }})
+    </h4>
+    @if (documents().length > 0) {
+      <div class="space-y-2">
+        @for (doc of documents(); track doc.id) {
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border rounded-lg text-sm"
+          >
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-blue-700">description</mat-icon>
+              <div>
+                <div class="font-medium text-slate-800">{{ doc.fileName }}</div>
+                <div class="text-xs text-slate-500">
+                  {{ (doc.fileSize / 1024).toFixed(0) }} KB •
+                  <span
+                    [class]="doc.verified ? 'text-emerald-700 font-semibold' : 'text-amber-700'"
+                  >
+                    {{ doc.verified ? 'Verified Correct' : 'Pending Verification' }}
+                  </span>
+                  @if (!hasViewed(doc.id)) {
+                    <span class="ml-1 text-slate-400 italic"
+                      >(View required to verify/unverify)</span
+                    >
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" mat-raised-button color="primary" (click)="viewDocument(doc)">
+                <mat-icon>visibility</mat-icon> {{ hasViewed(doc.id) ? 'Viewed' : 'View' }}
+              </button>
+
+              @if (!doc.verified) {
+                <span
+                  [matTooltip]="
+                    !hasViewed(doc.id) ? 'Click View to inspect the document first' : ''
+                  "
+                >
+                  <button
+                    type="button"
+                    mat-raised-button
+                    class="!bg-emerald-600 !text-white disabled:!bg-slate-300 disabled:!text-slate-500"
+                    [disabled]="!hasViewed(doc.id)"
+                    (click)="toggleVerify(doc, true)"
+                  >
+                    <mat-icon>check_circle</mat-icon> Approve Doc
+                  </button>
+                </span>
+              } @else {
+                <span
+                  [matTooltip]="
+                    !hasViewed(doc.id)
+                      ? 'Click View to inspect the document before unverifying'
+                      : ''
+                  "
+                >
+                  <button
+                    type="button"
+                    mat-raised-button
+                    color="warn"
+                    [disabled]="!hasViewed(doc.id)"
+                    (click)="toggleVerify(doc, false)"
+                  >
+                    Unverify
+                  </button>
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-sm text-slate-500 italic">No supporting documents uploaded yet.</p>
+    }
+  </div>
+
+  <!-- Audit Trail & Responsibility Handoffs -->
+  <div>
+    <h4 class="font-semibold text-slate-700 mb-2">
+      Audit Trail &amp; Responsibility Handoffs ({{ data.auditTrail?.length || 0 }})
+    </h4>
+    @if (data.auditTrail?.length) {
+      <div class="max-h-48 overflow-y-auto space-y-2 border-l-2 border-blue-400 pl-3 ml-1 pr-1">
+        @for (log of data.auditTrail; track log.id) {
+          <div class="p-2.5 bg-slate-50 border rounded text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-800">
+                {{ log.actorName }} ({{ log.actorRole }})
+              </span>
+              <span class="text-slate-400">{{ log.createdAt | date: 'short' }}</span>
+            </div>
+            <div class="text-slate-800 font-medium mt-0.5">{{ log.actionSummary }}</div>
+            @if (log.remarks) {
+              <div class="text-slate-600 italic mt-0.5">"{{ log.remarks }}"</div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-xs text-slate-500 italic">Initial submission recorded.</p>
+    }
+  </div>
+
+  <!-- Approval Workflow Decision Form -->
+  <form [formGroup]="decisionForm" class="space-y-4 pt-2 border-t">
+    @if (hasUnverifiedDocs() && decisionForm.value.status === 'APPROVED') {
+      <div class="p-3 bg-amber-50 border border-amber-300 rounded text-xs text-amber-900">
+        Please view and verify all uploaded supporting documents above before approving this loan.
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Update Application Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="UNDER_REVIEW">Under Review</mat-option>
+        <mat-option value="DOCS_REQUIRED">Additional Documents Required</mat-option>
+        <mat-option value="APPROVED">Approve Loan</mat-option>
+        <mat-option value="REJECTED">Reject Loan</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Underwriting Remarks / Decision Reason</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="remarks"
+        placeholder="Enter affordability notes, conditions, or rejection reason..."
+      ></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button mat-dialog-close>Cancel</button>
+  <button
+    mat-raised-button
+    color="primary"
+    [disabled]="
+      decisionForm.invalid ||
+      isRejected ||
+      saving() ||
+      (hasUnverifiedDocs() && decisionForm.value.status === 'APPROVED')
+    "
+    (click)="saveDecision()"
+  >
+    Save Workflow Decision
+  </button>
+</mat-dialog-actions>

@@ -1,1 +1,111 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-blue-600),
+      on-primary: #fff,
+      primary-container: var(--color-blue-100),
+      on-primary-container: var(--color-blue-700),
+      surface: var(--color-slate-50),
+      surface-container-low: #fff,
+      surface-container: #fff,
+      surface-container-high: #fff,
+      on-surface: var(--color-slate-900),
+      on-surface-variant: var(--color-slate-600),
+      corner-small: 2px,
+      corner-medium: 2px,
+      corner-large: 2px,
+      corner-extra-large: 2px,
+      corner-full: 2px,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-blue-500);
+  outline-offset: 3px;
+}
+
+// Buttons opt out of the square "monolith" system corners and use pill/circular
+// shapes instead. Tokens live on :root so every button variant inherits them.
+:root {
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 9999px,
+      outlined-container-shape: 9999px,
+      protected-container-shape: 9999px,
+      text-container-shape: 9999px,
+      tonal-container-shape: 9999px,
+      protected-container-color: var(--color-blue-600),
+      protected-label-text-color: #fff,
+      protected-state-layer-color: #fff,
+    )
+  );
+
+  @include mat.icon-button-overrides(
+    (
+      container-shape: 50%,
+    )
+  );
+}
+
+// Raised buttons already carry Material's elevation shadow. Give every other
+// button the same tactile, lifted treatment so the whole application matches.
+:root .mat-mdc-button-base:not(.mat-mdc-raised-button) {
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 1px 2px rgb(0 0 0 / 0.12);
+  transition:
+    box-shadow 150ms ease-in-out,
+    transform 150ms ease-in-out;
+
+  &:hover:not(:disabled) {
+    box-shadow:
+      0 4px 8px rgb(0 0 0 / 0.24),
+      0 2px 4px rgb(0 0 0 / 0.16);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.24);
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    box-shadow: none;
+  }
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  @include mat.theme-overrides(
+    (
+      primary: #93c5fd,
+      on-primary: #102849,
+      on-primary-container: var(--color-blue-800),
+      surface-container-low: #182334,
+      surface-container: #1b283b,
+      surface-container-high: #223149,
+      on-surface: #f8fafc,
+    )
+  );
+}

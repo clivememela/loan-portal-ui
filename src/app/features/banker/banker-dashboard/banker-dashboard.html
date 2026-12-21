@@ -1,0 +1,114 @@
+<div class="max-w-6xl mx-auto p-6">
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800">Banker Underwriting Queue</h2>
+      <p class="text-sm text-slate-500">
+        Showing {{ filteredApplications().length }} of {{ applications().length }} applications
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button mat-raised-button color="primary" (click)="loadAssigned()">
+        <mat-icon>refresh</mat-icon> Refresh
+      </button>
+      <button mat-raised-button color="warn" (click)="auth.logout()">
+        <mat-icon>logout</mat-icon> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Status Filter Bar -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 bg-white p-4 rounded-lg shadow-sm">
+    <mat-form-field appearance="outline" class="md:col-span-2 !mb-[-1.25em]">
+      <mat-label>Search by App #, Applicant Name, or Loan Type</mat-label>
+      <mat-icon matPrefix class="mr-2 text-slate-400">search</mat-icon>
+      <input
+        matInput
+        #searchInput
+        [value]="searchQuery()"
+        (input)="searchQuery.set(searchInput.value)"
+        placeholder="e.g. LN-1734, Thabo, HOME_LOAN..."
+      />
+      @if (searchQuery()) {
+        <button mat-icon-button matSuffix (click)="searchQuery.set('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="!mb-[-1.25em]">
+      <mat-label>Filter by Status</mat-label>
+      <mat-select [value]="statusFilter()" (selectionChange)="statusFilter.set($event.value)">
+        <mat-option value="ALL">All Statuses</mat-option>
+        <mat-option value="SUBMITTED">Submitted</mat-option>
+        <mat-option value="UNDER_REVIEW">Under Review</mat-option>
+        <mat-option value="DOCS_REQUIRED">Docs Required</mat-option>
+        <mat-option value="APPROVED">Approved</mat-option>
+        <mat-option value="REJECTED">Rejected</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <table
+    mat-table
+    [dataSource]="filteredApplications()"
+    class="w-full shadow-md rounded-lg overflow-hidden bg-white"
+  >
+    <ng-container matColumnDef="appNumber">
+      <th mat-header-cell *matHeaderCellDef>App #</th>
+      <td mat-cell *matCellDef="let app" class="font-mono font-semibold">
+        {{ app.applicationNumber }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="customer">
+      <th mat-header-cell *matHeaderCellDef>Applicant</th>
+      <td mat-cell *matCellDef="let app">{{ app.customerName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="amount">
+      <th mat-header-cell *matHeaderCellDef>Requested</th>
+      <td mat-cell *matCellDef="let app">
+        {{ app.requestedAmount | currency: 'ZAR' : 'symbol-narrow' }} ({{ app.tenureMonths }}m)
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="dti">
+      <th mat-header-cell *matHeaderCellDef>Existing Debt / Mo</th>
+      <td mat-cell *matCellDef="let app">
+        {{ calculateTotalInstallments(app) | currency: 'ZAR' : 'symbol-narrow' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status &amp; Workflow</th>
+      <td mat-cell *matCellDef="let app" class="min-w-64 py-3">
+        <span
+          class="px-3 py-1 rounded-full text-xs font-bold"
+          [class]="getStatusBadgeClass(app.status)"
+        >
+          {{ app.status }}
+        </span>
+        <app-application-workflow [application]="app" class="mt-2 block" />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Workflow</th>
+      <td mat-cell *matCellDef="let app">
+        <button mat-raised-button color="primary" (click)="openReviewDialog(app)">
+          Review & Decide
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  @if (filteredApplications().length === 0) {
+    <div class="text-center py-8 bg-white rounded-b-lg border-t text-slate-500">
+      No loan applications match your current filter criteria.
+    </div>
+  }
+</div>

@@ -1,0 +1,127 @@
+<div class="max-w-4xl mx-auto p-6">
+  <mat-card class="p-6 shadow-lg">
+    <h2 class="text-2xl font-bold text-slate-800 mb-6">New Bank Loan Application</h2>
+
+    <form [formGroup]="loanForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      <!-- Section 1: Customer Personal & Employment Details -->
+      <div>
+        <h3 class="text-lg font-semibold text-blue-700 border-b pb-2 mb-4">1. Customer Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <mat-form-field appearance="outline">
+            <mat-label>National ID / Passport Number</mat-label>
+            <input matInput formControlName="idNumber" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone Number</mat-label>
+            <input matInput formControlName="phoneNumber" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Employment Status</mat-label>
+            <mat-select formControlName="employmentStatus">
+              <mat-option value="PERMANENT">Permanent Employee</mat-option>
+              <mat-option value="CONTRACT">Contract</mat-option>
+              <mat-option value="SELF_EMPLOYED">Self-Employed</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Employer Name</mat-label>
+            <input matInput formControlName="employerName" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Net Monthly Income</mat-label>
+            <input matInput type="number" formControlName="monthlyIncome" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Section 2: Requested Loan -->
+      <div>
+        <h3 class="text-lg font-semibold text-blue-700 border-b pb-2 mb-4">
+          2. Loan Facility Request
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <mat-form-field appearance="outline">
+            <mat-label>Loan Type</mat-label>
+            <mat-select formControlName="loanType">
+              <mat-option value="HOME_LOAN">Home Loan</mat-option>
+              <mat-option value="VEHICLE_FINANCE">Vehicle Finance</mat-option>
+              <mat-option value="PERSONAL_LOAN">Personal Loan</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Requested Amount</mat-label>
+            <input matInput type="number" formControlName="requestedAmount" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tenure (Months)</mat-label>
+            <input matInput type="number" formControlName="tenureMonths" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Section 3: One-to-Many Existing Loans -->
+      <div>
+        <div class="flex justify-between items-center border-b pb-2 mb-4">
+          <h3 class="text-lg font-semibold text-blue-700">3. Existing Debt Obligations</h3>
+          <button type="button" mat-raised-button color="primary" (click)="addExistingLoan()">
+            <mat-icon>add</mat-icon> Add Existing Loan
+          </button>
+        </div>
+
+        <div formArrayName="existingLoans" class="space-y-4">
+          @for (loanGroup of existingLoans.controls; track loanGroup) {
+            <div
+              [formGroup]="loanGroup"
+              class="p-4 bg-slate-50 rounded-lg border grid grid-cols-1 md:grid-cols-5 gap-3 items-center"
+            >
+              <mat-form-field appearance="outline">
+                <mat-label>Lender / Bank</mat-label>
+                <input matInput formControlName="lenderName" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Facility Type</mat-label>
+                <input matInput formControlName="loanType" placeholder="e.g. Credit Card, Auto" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Outstanding Balance</mat-label>
+                <input matInput type="number" formControlName="outstandingBalance" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Monthly Installment</mat-label>
+                <input matInput type="number" formControlName="monthlyInstallment" />
+              </mat-form-field>
+
+              <button
+                type="button"
+                mat-icon-button
+                color="warn"
+                (click)="removeExistingLoan($index)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          } @empty {
+            <p class="text-sm text-slate-500 italic">
+              No existing loans added. Click "Add Existing Loan" if applicable.
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4">
+        <button mat-raised-button color="primary" type="submit" [disabled]="loanForm.invalid">
+          Submit Application
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>
