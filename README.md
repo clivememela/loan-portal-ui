@@ -14,6 +14,8 @@ Authentication, loans and notifications use `API_BASE_URL` from `src/app/core/ap
 
 For applications in `DOCS_REQUIRED`, the customer chooses supporting files first, then enters remarks for the banker. Remarks are required: **Upload Documents & Submit** stays disabled until non-empty remarks are entered, and the remarks field is disabled while the upload is in progress. The remarks are sent as the `remarks` form field on `POST /api/loans/{id}/resubmit-documents` and appear in the banker's audit trail.
 
+For active applications (`SUBMITTED` or `UNDER_REVIEW`), customers can also add a follow-up remark from the dashboard. That posts to `POST /api/loans/{id}/remarks`, records an audit entry, and notifies the assigned banker. The dashboard also labels the banker's note as **Last Banker Remarks**.
+
 ## Development checks
 
 - `npm run check` checks formatting, runs unit tests with coverage and builds the app.

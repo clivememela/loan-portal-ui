@@ -10,20 +10,25 @@ import { CustomerDashboard } from './customer-dashboard';
 
 describe('CustomerDashboard', () => {
   const uploadAndResubmitDocuments = vi.fn().mockReturnValue(of([]));
+  const addCustomerRemark = vi.fn().mockReturnValue(of({}));
+  const getMyApplications = vi.fn().mockReturnValue(of([]));
   const refreshNow = vi.fn();
   const open = vi.fn();
   let fixture: ComponentFixture<CustomerDashboard>;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getMyApplications.mockReturnValue(of([]));
+    addCustomerRemark.mockReturnValue(of({}));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         {
           provide: LoanService,
           useValue: {
-            getMyApplications: vi.fn().mockReturnValue(of([])),
+            getMyApplications,
             uploadAndResubmitDocuments,
+            addCustomerRemark,
           },
         },
         { provide: NotificationService, useValue: { refreshNow } },
@@ -113,5 +118,41 @@ describe('CustomerDashboard', () => {
     fixture.detectChanges();
 
     expect(submit.disabled).toBe(false);
+  });
+
+  it('lets a customer add a remark after submission', () => {
+    getMyApplications.mockReturnValueOnce(
+      of([
+        {
+          id: 7,
+          applicationNumber: 'LN-7',
+          customerName: 'Thabo Mokoena',
+          customerEmail: 'thabo@example.com',
+          status: 'SUBMITTED',
+          loanType: 'PERSONAL',
+          requestedAmount: 10000,
+          tenureMonths: 12,
+          existingLoans: [],
+          createdAt: '2026-01-01T08:00:00Z',
+        } as unknown as LoanApplication,
+      ]),
+    );
+    fixture = TestBed.createComponent(CustomerDashboard);
+    fixture.detectChanges();
+
+    const textarea = fixture.nativeElement.querySelector(
+      'textarea#customer-remark-7',
+    ) as HTMLTextAreaElement;
+    textarea.value = 'Please prioritize this application.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b) =>
+      (b as HTMLButtonElement).textContent?.includes('Send Remark'),
+    ) as HTMLButtonElement;
+    button.click();
+
+    expect(addCustomerRemark).toHaveBeenCalledWith(7, 'Please prioritize this application.');
+    expect(fixture.componentInstance.remarkDrafts()[7]).toBeUndefined();
   });
 });

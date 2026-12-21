@@ -32,6 +32,10 @@ export class LoanService {
     return this.http.patch<LoanApplication>(`${this.apiUrl}/${loanId}/status`, payload);
   }
 
+  addCustomerRemark(loanId: number, remarks: string): Observable<LoanApplication> {
+    return this.http.post<LoanApplication>(`${this.apiUrl}/${loanId}/remarks`, { remarks });
+  }
+
   // Add LoanDocument to your imports from '../models/loan.model'
 
   uploadAndResubmitDocuments(

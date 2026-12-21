@@ -33,7 +33,9 @@ export class CustomerDashboard {
   applications = signal<LoanApplication[]>([]);
   selectedFiles = signal<Record<number, File[]>>({});
   customerRemarks = signal<Record<number, string>>({});
+  remarkDrafts = signal<Record<number, string>>({});
   uploadingLoanId = signal<number | null>(null);
+  remarkSubmittingId = signal<number | null>(null);
 
   private readonly allowedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/tiff'];
 
@@ -67,6 +69,38 @@ export class CustomerDashboard {
   onRemarksInput(loanId: number, event: Event): void {
     const remarks = (event.target as HTMLTextAreaElement).value;
     this.customerRemarks.update((current) => ({ ...current, [loanId]: remarks }));
+  }
+
+  onRemarkDraftInput(loanId: number, event: Event): void {
+    const remarks = (event.target as HTMLTextAreaElement).value;
+    this.remarkDrafts.update((current) => ({ ...current, [loanId]: remarks }));
+  }
+
+  canAddRemark(loanId: number): boolean {
+    return !!this.remarkDrafts()[loanId]?.trim() && this.remarkSubmittingId() !== loanId;
+  }
+
+  addRemark(loanId: number): void {
+    const remarks = this.remarkDrafts()[loanId]?.trim();
+    if (!remarks) return;
+
+    this.remarkSubmittingId.set(loanId);
+    this.loanService.addCustomerRemark(loanId, remarks).subscribe({
+      next: () => {
+        this.remarkSubmittingId.set(null);
+        this.remarkDrafts.update((current) => {
+          const copy = { ...current };
+          delete copy[loanId];
+          return copy;
+        });
+        this.notifService.refreshNow();
+        this.snackBar.open('Remark added successfully.', 'Close', { duration: 3000 });
+        this.loadApplications();
+      },
+      error: () => {
+        this.remarkSubmittingId.set(null);
+      },
+    });
   }
 
   resubmitDocuments(loanId: number): void {
