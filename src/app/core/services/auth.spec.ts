@@ -50,7 +50,7 @@ describe('AuthService', () => {
       })
       .subscribe();
 
-    const req = httpMock.expectOne('http://localhost:8080/api/auth/register');
+    const req = httpMock.expectOne('/api/auth/register');
     expect(req.request.method).toBe('POST');
     req.flush(mockAuth);
 
@@ -68,7 +68,7 @@ describe('AuthService', () => {
 
     service.login({ email: 'banker@nexus.co.za', password: 'Password123' }).subscribe();
 
-    const req = httpMock.expectOne('http://localhost:8080/api/auth/login');
+    const req = httpMock.expectOne('/api/auth/login');
     expect(req.request.method).toBe('POST');
     req.flush(mockAuth);
 
