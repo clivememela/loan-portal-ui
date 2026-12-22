@@ -36,8 +36,6 @@ export class LoanService {
     return this.http.post<LoanApplication>(`${this.apiUrl}/${loanId}/remarks`, { remarks });
   }
 
-  // Add LoanDocument to your imports from '../models/loan.model'
-
   uploadAndResubmitDocuments(
     loanId: number,
     files: File[],

@@ -7,7 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { LoanService } from '../../../core/services/loan';
 import { NotificationService } from '../../../core/services/notification';
-import { LoanApplication } from '../../../core/models/loan.model';
+import {
+  LoanApplication,
+  statusBadgeClass,
+  statusBorderClass,
+} from '../../../core/models/loan.model';
 import { ApplicationWorkflow } from '../../../shared/components/application-workflow/application-workflow';
 
 @Component({
@@ -88,11 +92,7 @@ export class CustomerDashboard {
     this.loanService.addCustomerRemark(loanId, remarks).subscribe({
       next: () => {
         this.remarkSubmittingId.set(null);
-        this.remarkDrafts.update((current) => {
-          const copy = { ...current };
-          delete copy[loanId];
-          return copy;
-        });
+        this.remarkDrafts.update((current) => this.removeLoanEntry(current, loanId));
         this.notifService.refreshNow();
         this.snackBar.open('Remark added successfully.', 'Close', { duration: 3000 });
         this.loadApplications();
@@ -112,16 +112,8 @@ export class CustomerDashboard {
     this.loanService.uploadAndResubmitDocuments(loanId, files, remarks).subscribe({
       next: () => {
         this.uploadingLoanId.set(null);
-        this.selectedFiles.update((current) => {
-          const copy = { ...current };
-          delete copy[loanId];
-          return copy;
-        });
-        this.customerRemarks.update((current) => {
-          const copy = { ...current };
-          delete copy[loanId];
-          return copy;
-        });
+        this.selectedFiles.update((current) => this.removeLoanEntry(current, loanId));
+        this.customerRemarks.update((current) => this.removeLoanEntry(current, loanId));
         this.notifService.refreshNow();
         this.snackBar.open('Documents uploaded and application resubmitted!', 'Close', {
           duration: 4000,
@@ -135,23 +127,16 @@ export class CustomerDashboard {
   }
 
   getBadgeClass(status: string): string {
-    const map: Record<string, string> = {
-      SUBMITTED: 'bg-blue-100 text-blue-800',
-      UNDER_REVIEW: 'bg-amber-100 text-amber-800',
-      DOCS_REQUIRED: 'bg-purple-100 text-purple-800',
-      APPROVED: 'bg-emerald-100 text-emerald-800',
-      REJECTED: 'bg-red-100 text-red-800',
-    };
-    return map[status] ?? 'bg-slate-100 text-slate-800';
+    return statusBadgeClass(status);
   }
 
   getBorderClass(status: string): string {
-    const map: Record<string, string> = {
-      APPROVED: 'border-emerald-500',
-      REJECTED: 'border-red-500',
-      UNDER_REVIEW: 'border-amber-500',
-      DOCS_REQUIRED: 'border-purple-500',
-    };
-    return map[status] ?? 'border-blue-500';
+    return statusBorderClass(status);
+  }
+
+  private removeLoanEntry<T>(map: Record<number, T>, loanId: number): Record<number, T> {
+    const copy = { ...map };
+    delete copy[loanId];
+    return copy;
   }
 }
