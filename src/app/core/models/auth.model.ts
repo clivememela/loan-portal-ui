@@ -1,4 +1,4 @@
-export type UserRole = 'CUSTOMER' | 'BANKER';
+export type UserRole = 'CUSTOMER' | 'BANKER' | 'SUPER_USER';
 
 export interface RegisterRequest {
   fullName: string;

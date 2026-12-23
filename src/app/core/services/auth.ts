@@ -19,9 +19,13 @@ export class AuthService {
   readonly userRole = computed<UserRole | null>(() => this.userSignal()?.role ?? null);
 
   register(payload: RegisterRequest): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>(`${this.apiUrl}/register`, payload)
-      .pipe(tap((res) => this.handleAuthSuccess(res)));
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, payload).pipe(
+      tap(() => {
+        localStorage.removeItem(this.storageKey);
+        this.userSignal.set(null);
+        this.router.navigate(['/login']);
+      }),
+    );
   }
 
   login(payload: LoginRequest): Observable<AuthResponse> {
@@ -44,11 +48,12 @@ export class AuthService {
     localStorage.setItem(this.storageKey, JSON.stringify(response));
     this.userSignal.set(response);
 
-    if (response.role === 'BANKER') {
-      this.router.navigate(['/banker/dashboard']);
-    } else {
-      this.router.navigate(['/customer/dashboard']);
-    }
+    const destinations: Record<UserRole, string> = {
+      CUSTOMER: '/customer/dashboard',
+      BANKER: '/banker/dashboard',
+      SUPER_USER: '/admin/users',
+    };
+    this.router.navigate([destinations[response.role]]);
   }
 
   private loadStoredUser(): AuthResponse | null {

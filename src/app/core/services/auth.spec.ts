@@ -33,7 +33,7 @@ describe('AuthService', () => {
     localStorage.clear();
   });
 
-  it('should sign customers in and open their dashboard after registration', () => {
+  it('should keep customers signed out and redirect to login after registration', () => {
     const mockAuth: AuthResponse = {
       token: 'fake-jwt-token',
       email: 'thabo@nexus.co.za',
@@ -54,8 +54,10 @@ describe('AuthService', () => {
     expect(req.request.method).toBe('POST');
     req.flush(mockAuth);
 
-    expect(service.isAuthenticated()).toBe(true);
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/customer/dashboard']);
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.getToken()).toBeNull();
+    expect(localStorage.getItem('bank_portal_user')).toBeNull();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
   });
 
   it('should store JWT, update signals, and open the banker dashboard on login', () => {

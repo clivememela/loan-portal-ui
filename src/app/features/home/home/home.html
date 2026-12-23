@@ -52,6 +52,14 @@
           >
             <mat-icon>dashboard</mat-icon> View My Applications
           </a>
+        } @else if (auth.userRole() === 'SUPER_USER') {
+          <a
+            mat-raised-button
+            class="!bg-blue-600 !text-white !px-6 !py-6 !text-base font-semibold"
+            routerLink="/admin/users"
+          >
+            <mat-icon>manage_accounts</mat-icon> Manage User Accounts
+          </a>
         } @else if (auth.userRole() === 'BANKER') {
           <a
             mat-raised-button

@@ -36,7 +36,7 @@ export class NotificationService {
   constructor() {
     effect(() => {
       const user = this.auth.currentUser();
-      if (user?.token) {
+      if (user?.token && user.role !== 'SUPER_USER') {
         this.notificationsSignal.set(this.loadCache(user.email));
         this.startPolling(user.email);
       } else {

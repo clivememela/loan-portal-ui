@@ -15,9 +15,12 @@ export const authGuard: CanActivateFn = (route) => {
   const actualRole = authService.userRole();
 
   if (expectedRole && actualRole !== expectedRole) {
-    return router.createUrlTree([
-      actualRole === 'BANKER' ? '/banker/dashboard' : '/customer/dashboard',
-    ]);
+    const destinations: Record<UserRole, string> = {
+      CUSTOMER: '/customer/dashboard',
+      BANKER: '/banker/dashboard',
+      SUPER_USER: '/admin/users',
+    };
+    return router.createUrlTree([destinations[actualRole ?? 'CUSTOMER']]);
   }
 
   return true;

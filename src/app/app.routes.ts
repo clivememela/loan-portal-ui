@@ -40,6 +40,20 @@ export const routes: Routes = [
     ],
   },
 
+  // Super-user account management
+  {
+    path: 'admin',
+    canActivate: [authGuard],
+    data: { role: 'SUPER_USER' },
+    children: [
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./features/admin/user-management').then((m) => m.UserManagement),
+      },
+    ],
+  },
+
   // Banker Flow
   {
     path: 'banker',
